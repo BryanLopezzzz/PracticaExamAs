@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>MegaShop — Productos</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<!-- ── Menú superior ─────────────────────────────────── -->
+<div class="menu-bar">
+    <div>
+        <a th:href="@{/index}">INICIO</a>
+        <a th:href="@{/productos}">PRODUCTOS</a>
+    </div>
+    <div>
+        <span>👤 <span sec:authentication="name"></span></span>
+        <form th:action="@{/logout}" method="post" style="display:inline">
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+</div>
+
+<!-- ── Sección 1: Catálogo ───────────────────────────── -->
+<div>
+    <h2>PRODUCTOS DISPONIBLES</h2>
+
+    <!-- Filtro por categoría -->
+    <form th:action="@{/productos/show}" method="get"
+          style="display:flex; gap:10px; align-items:center;">
+        <label>Categoría:</label>
+        <select name="categoria" required>
+            <option value="" disabled
+                    th:selected="${selectedCategoria == null}">
+                -- Seleccione --
+            </option>
+            <option th:each="cat : ${categorias}"
+                    th:value="${cat.codigo}"
+                    th:text="${cat.descripcion}"
+                    th:selected="${cat.codigo == selectedCategoria}">
+            </option>
+        </select>
+        <button type="submit">Ir</button>
+    </form>
+
+    <!-- Tabla de productos filtrados -->
+    <table th:if="${productosFiltrados != null and !productosFiltrados.isEmpty()}">
+        <thead>
+        <tr>
+            <th>Producto</th>
+            <th>Precio</th>
+            <th>Promoción</th>
+            <th>Agregar</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="prod : ${productosFiltrados}">
+            <td th:text="${prod.descripcion}"></td>
+            <td th:text="${prod.precio}"></td>
+            <td th:text="${prod.promocion.descripcion}"></td>
+            <td>
+                <!-- Formulario con inputs hidden para pasar datos -->
+                <form th:action="@{/productos/agregar}" method="post">
+                    <input type="hidden" name="productoId"
+                           th:value="${prod.id}"/>
+                    <input type="hidden" name="categoriaActual"
+                           th:value="${selectedCategoria}"/>
+                    <button type="submit">🛒 Agregar</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <p th:if="${productosFiltrados != null and productosFiltrados.isEmpty()}"
+       style="color:red">
+        No hay productos para esta categoría.
+    </p>
+</div>
+
+<!-- ── Sección 2: Mi Factura ─────────────────────────── -->
+<div>
+    <h2>MI FACTURA</h2>
+
+    <table th:if="${miFactura != null and !miFactura.isEmpty()}">
+        <thead>
+        <tr>
+            <th>Producto</th>
+            <th>Precio</th>
+            <th>Cantidad</th>
+            <th>Subtotal</th>
+            <th>Promoción</th>
+            <th>Eliminar</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="d : ${miFactura}">
+            <td th:text="${d.producto.descripcion}"></td>
+            <td th:text="${d.producto.precio}"></td>
+            <td th:text="${d.cantidad}"></td>
+            <td th:text="${d.producto.precio * d.cantidad}"></td>
+            <td th:text="${d.producto.promocion.descripcion}"></td>
+            <td>
+                <a th:href="@{'/productos/eliminar/' + ${d.id}}"
+                   style="color:red">❌</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <p th:if="${miFactura == null or miFactura.isEmpty()}"
+       style="color:gray">
+        No ha agregado productos aún.
+    </p>
+
+    <!-- Totales calculados en el Controller con Strategy -->
+    <div style="text-align:right; font-weight:bold; margin-top:15px;">
+        <p>Subtotal:  ₡<span th:text="${subtotal}"></span></p>
+        <p style="color:green">
+            Regalías: -₡<span th:text="${totalRegalias}"></span>
+        </p>
+        <p style="color:red; font-size:18px">
+            TOTAL: ₡<span th:text="${total}"></span>
+        </p>
+    </div>
+</div>
+
+<!-- ── Footer ────────────────────────────────────────── -->
+<footer>
+    <p>MegaShop © 2025</p>
+</footer>
+
+</body>
+</html>

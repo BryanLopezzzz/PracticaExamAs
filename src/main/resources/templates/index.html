@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>MegaShop</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<header>
+    <h1>MegaShop</h1>
+</header>
+
+<div class="container">
+
+    <!-- LOGIN (solo si NO está autenticado) -->
+    <div sec:authorize="isAnonymous()">
+        <h3>Iniciar Sesión</h3>
+        <!-- IMPORTANTE: action=/login y names exactos: username, password -->
+        <form th:action="@{/login}" method="post">
+            <label>Usuario</label>
+            <input type="text" name="username" placeholder="Login"/>
+            <label>Contraseña</label>
+            <input type="password" name="password" placeholder="Contraseña"/>
+            <button type="submit">Ingresar</button>
+        </form>
+        <!-- Mensaje de error si el login falló -->
+        <p th:if="${param.error}" style="color:red">
+            Usuario o contraseña incorrectos.
+        </p>
+    </div>
+
+    <!-- YA AUTENTICADO -->
+    <div sec:authorize="isAuthenticated()">
+        <p>Bienvenido, <strong th:text="${username}"></strong></p>
+        <a th:href="@{/productos}">Ir a mis productos</a>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+
+    <!-- Mensaje de logout exitoso -->
+    <p th:if="${param.logout}" style="color:green">
+        Sesión cerrada correctamente.
+    </p>
+
+</div>
+
+</body>
+</html>
